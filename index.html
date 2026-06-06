@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harambe Semester Examination - Medication and Monitoring</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+        .progress {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-label {
+            background-color: #ecf0f1;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        .option-label:hover {
+            background-color: #d5dbdb;
+        }
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #next-btn, #submit-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        #next-btn:hover, #submit-btn:hover {
+            background-color: #2980b9;
+        }
+        #prev-btn {
+            background-color: #95a5a6;
+            color: white;
+        }
+        #prev-btn:hover {
+            background-color: #7f8c8d;
+        }
+        #result-container {
+            text-align: center;
+        }
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2ecc71;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #e67e22;
+            color: white;
+        }
+        .restart-btn:hover {
+            background-color: #d35400;
+        }
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-box">
+        <div class="progress" id="progress">Question 1 of 100</div>
+        <div class="question" id="question-text">Question loading...</div>
+        <div class="options" id="options-container"></div>
+        <div class="buttons">
+            <button id="prev-btn" onclick="prevQuestion()" disabled>Previous</button>
+            <button id="next-btn" onclick="nextQuestion()">Next</button>
+            <button id="submit-btn" class="hide" onclick="showResults()">Submit Exam</button>
+        </div>
+    </div>
+
+    <div id="result-container" class="hide">
+        <h2>Examination Completed!</h2>
+        <p>Your Total Score is:</p>
+        <div class="score-display" id="score-text">0 / 100</div>
+        <p id="feedback-text"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Restart Exam</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // Part 1
+        { q: "What is the study of the biochemical and physiological effects of drugs and their molecular mechanisms called?", a: ["Pharmacokinetics", "Pharmacodynamics", "Therapeutics", "Pharmacy"], c: 1 },
+        { q: "Which term refers to the study of drug absorption, distribution, metabolism, and excretion over time?", a: ["Pharmacodynamics", "Pharmacokinetics", "Clinical Pharmacology", "Toxicology"], c: 1 },
+        { q: "The art and science of preparing and dispensing drugs is defined as:", a: ["Therapeutics", "Pharmacology", "Pharmacy", "Pathophysiology"], c: 2 },
+        { q: "What is the primary medical objective of therapeutics?", a: ["To find a drug with zero generic name", "To maximize drug cost for the healthcare facility", "To provide maximum benefit with minimum harm", "To focus only on the diagnostic properties of chemicals"], c: 2 },
+        { q: "Which of the following is NOT a fundamental property of an \"ideal drug\"?", a: ["Effectiveness", "Safety", "Selectivity", "Habit-forming nature"], c: 3 },
+        { q: "If a drug elicits the exact response for which it was specifically meant and approved, it possesses:", a: ["Reversibility", "Effectiveness", "Low cost", "Stability"], c: 1 },
+        { q: "Undesirable effects apparent in the recipient, such as toxic or teratogenic effects, are known as:", a: ["Side effects", "Drug interactions", "Adverse reactions", "Contraindications"], c: 2 },
+        { q: "Desirable or undesirable physiological effects exerted by a drug other than the intended therapeutic effect are called:", a: ["Adverse reactions", "Side effects", "Toxic levels", "Precautions"], c: 1 },
+        { q: "What term refers to specific conditions or symptoms that alert a practitioner to the potential extreme dangers of a drug?", a: ["Indications", "Precautions", "Contraindications", "Side effects"], c: 2 },
+        { q: "Measures taken explicitly to prevent or reduce potential adverse drug effects are termed:", a: ["Warnings", "Contraindications", "Interventions", "Precautions"], c: 3 },
+        // Part 2
+        { q: "The movement of a drug from its site of administration directly into the bloodstream is:", a: ["Distribution", "Metabolism", "Absorption", "Excretion"], c: 2 },
+        { q: "The enzymatic alteration or breakdown of a drug's chemical structure within the body is called:", a: ["Excretion", "Absorption", "Metabolism (Biotransformation)", "Distribution"], c: 2 },
+        { q: "Which organ is primarily responsible for the majority of drug metabolism?", a: ["Kidneys", "Liver", "Lungs", "Stomach"], c: 1 },
+        { q: "Which organ serves as the primary site for drug excretion from the human body?", a: ["Liver", "Kidneys", "Skin", "Intestines"], c: 1 },
+        { q: "What pharmacokinetic process is heavily affected by a patient's total fat mass and regional blood flow?", a: ["Excretion", "Distribution", "Biotransformation", "Ingestion"], c: 1 },
+        { q: "Which route of medication administration offers 100% immediate bioavailability?", a: ["Oral (PO)", "Subcutaneous (SC)", "Intramuscular (IM)", "Intravenous (IV)"], c: 3 },
+        { q: "The time required for the amount of a drug in the body to decrease by 50% is known as:", a: ["Therapeutic index", "Peak level", "Drug half-life", "Duration of action"], c: 2 },
+        { q: "What term describes the range between the minimum effective concentration of a drug and its toxic concentration?", a: ["Bioavailability", "Therapeutic range (window)", "Half-life", "Pharmacodynamics"], c: 1 },
+        { q: "When an oral drug is absorbed through the GI tract and enters hepatic circulation where it is heavily metabolized before reaching systemic circulation, it undergoes:", a: ["First-pass effect", "Passive diffusion", "Enterohepatic recycling", "Synergism"], c: 0 },
+        { q: "What type of cellular transport does NOT require energy for a drug molecule to pass across a cell membrane?", a: ["Active transport", "Pinocytosis", "Passive diffusion", "Endocytosis"], c: 2 },
+        // Part 3
+        { q: "What does the Latin pharmaceutical abbreviation \"BID\" stand for?", a: ["Three times a day", "Twice a day", "Four times a day", "Every other day"], c: 1 },
+        { q: "What does the abbreviation \"PO\" stand for on a medication chart?", a: ["Post-operatively", "Parenteral only", "By mouth (Per Os)", "Rectally"], c: 2 },
+        { q: "The abbreviation \"IM\" refers directly to which injection route?", a: ["Intradermal", "Intramuscular", "Intravenous", "Intrathecal"], c: 1 },
+        { q: "The medical abbreviation \"SC\" or \"SQ\" stands for:", a: ["Subcutaneous", "Sublingual", "Systemic Care", "Suture Cut"], c: 0 },
+        { q: "If a medication order states \"QID\", how frequently should the nurse administer the drug?", a: ["Every 4 hours", "Twice a day", "Four times a day", "As needed"], c: 2 },
+        { q: "If a drug is ordered to be given \"TID\", it should be given:", a: ["Two times a day", "Three times a day", "Once a week", "At bedtime"], c: 1 },
+        { q: "What does the term \"STAT\" indicate on a medical prescription?", a: ["Give whenever the patient requests it", "Give immediately (without delay)", "Give only at bedtime", "Give after meals"], c: 1 },
+        { q: "Which abbreviation means \"as needed\" or \"whenever necessary\"?", a: ["PRN", "AC", "PC", "NPO"], c: 0 },
+        { q: "The term \"NPO\" stands for:", a: ["New Prescription Order", "Nothing by mouth", "Nightly Parenteral Oleum", "Normal Pulse Only"], c: 1 },
+        { q: "The abbreviation \"gtt\" refers to:", a: ["Grams", "Drops", "Teaspoons", "Grains"], c: 1 },
+        // Part 4
+        { q: "How many milliliters (mL) are contained in 1 standard teaspoon (tsp)?", a: ["2 mL", "5 mL", "15 mL", "30 mL"], c: 1 },
+        { q: "One tablespoon (tbsp) is equivalent to how many milliliters (mL)?", a: ["5 mL", "10 mL", "15 mL", "25 mL"], c: 2 },
+        { q: "How many milliliters (mL) are equivalent to 1 standard fluid ounce (oz)?", a: ["15 mL", "30 mL", "100 mL", "500 mL"], c: 1 },
+        { q: "Convert 1 kilogram (kg) into pounds (lb):", a: ["1 kg = 1 lb", "1 kg = 4.4 lb", "1 kg = 2.2 lb", "1 kg = 10 lb"], c: 2 },
+        { q: "One gram (g) is equivalent to how many milligrams (mg)?", a: ["100 mg", "1,000 mg", "10,000 mg", "100,000 mg"], c: 1 },
+        { q: "One milligram (mg) contains how many micrograms (mcg)?", a: ["10 mcg", "100 mcg", "1,000 mcg", "1,000,000 mcg"], c: 2 },
+        { q: "How many liters (L) are equivalent to 1,000 milliliters (mL)?", a: ["0.1 L", "1 L", "10 L", "100 L"], c: 1 },
+        { q: "A physician orders 500 mg of an oral medication. The drug label reads 125 mg per tablet. How many tablets should the nurse administer?", a: ["1 tablet", "2 tablets", "3 tablets", "4 tablets"], c: 3 },
+        { q: "A provider orders Augmentin 500 mg oral solution. The supply on hand is labeled 125 mg/5 mL. What volume should the nurse give?", a: ["5 mL", "10 mL", "15 mL", "20 mL"], c: 3 },
+        { q: "A liquid medication vial is labeled as 10 mg/mL. If the desired dose is 5 mg, how many milliliters should be drawn up?", a: ["0.5 mL", "1 mL", "1.5 mL", "2 mL"], c: 0 },
+        // Part 5
+        { q: "Which class of diuretics acts on the lumen of the nephron to create an osmotic force that prevents passive water reabsorption?", a: ["Thiazide Diuretics", "Loop Diuretics", "Osmotic Diuretics (e.g., Mannitol)", "Potassium-sparing Diuretics"], c: 2 },
+        { q: "Which drug is an example of an osmotic diuretic used primarily to reduce increased intracranial pressure?", a: ["Furosemide", "Mannitol", "Spironolactone", "Hydrochlorothiazide"], c: 1 },
+        { q: "What is a significant potential adverse effect of Spironolactone (a potassium-sparing diuretic)?", a: ["Hypokalemia", "Hyperkalemia", "Hypernatremia", "Hypoglycemia"], c: 1 },
+        { q: "If a patient takes a beta-blocker medication, what hemodynamic changes should the nurse monitor for?", a: ["Increased heart rate and elevated blood pressure", "Decreased heart rate and decreased blood pressure", "Profuse bleeding and hives", "Elevated blood glucose levels"], c: 1 },
+        { q: "Antacids are primarily utilized in the gastrointestinal tract to:", a: ["Increase hydrochloric acid production", "Neutralize gastric acid and raise stomach pH", "Accelerate stomach emptying into the duodenum", "Destroy Helicobacter pylori bacteria directly"], c: 1 },
+        { q: "Proton Pump Inhibitors (PPIs) such as Omeprazole work by:", a: ["Coating the ulcer bed directly", "Suppressing the secretion of gastric acid", "Acting as a chemical surfactant", "Decreasing intestinal motility"], c: 1 },
+        { q: "Which drug class is considered the gold standard for treating chronic gout, starting with an initial dose of 100 mg per day?", a: ["NSAIDs", "Allopurinol", "Corticosteroids", "Loop Diuretics"], c: 1 },
+        { q: "What is the main clinical indication for using a digitalis glycoside like Digoxin?", a: ["Acute asthma attacks", "Heart failure and atrial fibrillation", "Severe bacterial infections", "Chronic constipation"], c: 1 },
+        { q: "Nitroglycerin is primarily administered sublingually to treat acute angina because it acts as a:", a: ["Vasoconstrictor", "Vasodilator", "Positive Inotrope", "Anticoagulant"], c: 1 },
+        { q: "What is a critical nursing precaution when administering a loop diuretic such as Furosemide (Lasix)?", a: ["Monitor the patient for hypernatremia", "Check serum potassium levels for hypokalemia", "Encourage decreased fluid intake", "Give the medication strictly at bedtime"], c: 1 },
+        // Part 6
+        { q: "Respiratory agents like bronchodilators are primarily used to manage which of the following diseases?", a: ["Hypertension", "Asthma and Chronic Obstructive Pulmonary Disease (COPD)", "Peptic Ulcer Disease", "Rheumatoid Arthritis"], c: 1 },
+        { q: "What is the major advantage of using an inhalation route for respiratory medications over oral tablets?", a: ["It increases systemic side effects", "It avoids the respiratory tract entirely", "It delivers the medicine directly to the lungs for a rapid local effect", "It is cheaper to manufacture"], c: 2 },
+        { q: "Which of the following is a classic nonsteroidal anti-inflammatory drug (NSAID)?", a: ["Acetaminophen", "Ibuprofen", "Morphine", "Codeine"], c: 1 },
+        { q: "What is a major adverse effect associated with chronic, high-dose NSAID use?", a: ["Respiratory depression", "Gastrointestinal bleeding and ulceration", "Physical dependence", "Permanent hair loss"], c: 1 },
+        { q: "Morphine sulphate belongs to which drug category?", a: ["NSAIDs", "Opioid Analgesics", "Anticonvulsants", "Antipyretics"], c: 1 },
+        { q: "What is the critical side effect of opioid analgesics that a nurse must monitor via respiratory rate?", a: ["Tachypnea", "Hypertension", "Respiratory depression", "Insomnia"], c: 2 },
+        { q: "Phenobarbital and Phenytoin are primarily classified and used as:", a: ["Antihypertensives", "Anticonvulsants (Antiepileptic drugs)", "Bronchodilators", "Antibiotics"], c: 1 },
+        { q: "Insulin therapy is mandatory for the management of which metabolic condition?", a: ["Type 2 Diabetes Mellitus only", "Type 1 Diabetes Mellitus", "Diabetes Insipidus", "Hyperthyroidism"], c: 1 },
+        { q: "Metformin and Glibenclamide are examples of:", a: ["Injectable insulins", "Oral antidiabetic agents for Type 2 Diabetes", "Anti-inflammatory steroids", "Thiazide diuretics"], c: 1 },
+        { q: "Acetaminophen (Paracetamol) is primarily chosen for its clinical effects as an:", a: ["Anti-inflammatory and anticoagulant", "Analgesic and antipyretic (fever reducer)", "Antihistamine and sedative", "Uricosuric agent"], c: 1 },
+        // Part 7
+        { q: "Metronidazole is commonly prescribed in Ethiopia to treat which of the following infections?", a: ["Epilepsy", "Amoebiasis and Giardiasis", "Type 1 Diabetes", "Deep vein thrombosis"], c: 1 },
+        { q: "Which medication is an anthelmintic agent frequently used stat to treat Ascariasis (roundworm)?", a: ["Ciprofloxacin", "Mebendazole or Albendazole", "Metformin", "Phenytoin"], c: 1 },
+        { q: "For the treatment of Malaria caused by P. falciparum, which combination first-line drug is standard?", a: ["Coartim", "Chloroquine", "Penicillin", "Amoxicillin"], c: 0 },
+        { q: "Ciprofloxacin belongs to which class of antimicrobial agents?", a: ["Penicillins", "Fluoroquinolones", "Macrolides", "Aminoglycosides"], c: 1 },
+        { q: "Which of the following is a key nursing consideration when administering intravenous Ceftriaxone for Meningitis?", a: ["Infuse the drug within 10 seconds rapidly", "Check for a history of hypersensitivity to penicillins/cephalosporins", "Restrict all fluid intake during therapy", "Monitor blood glucose every hour"], c: 1 },
+        { q: "What type of medication is used specifically to inhibit or destroy malignant or cancer cells?", a: ["Anthelmintics", "Anticonvulsants", "Cancer Chemotherapy (antineoplastic agents)", "Osmotic diuretics"], c: 2 },
+        { q: "The \"Essential Drugs List\" of Ethiopia is designed primarily to:", a: ["Satisfy the healthcare needs of the majority of the population with safe, effective, and affordable choices", "List only the most expensive experimental drugs", "Ban the use of oral generic medications", "Guide cosmetic surgeries"], c: 0 },
+        { q: "Antibiotics containing sulfonamides are highly notorious for triggering:", a: ["Severe drug allergies and hypersensitivity reactions", "Immediate opioid addiction", "High blood sugar", "Chronic gout"], c: 0 },
+        { q: "Which diagnostic test is widely used and clinically accurate specifically for confirming a Penicillin allergy?", a: ["Liver function panel", "Skin prick test", "Stool culture", "Chest X-ray"], c: 1 },
+        { q: "If a patient is diagnosed with a severe infection requiring broad antimicrobial coverage, the term \"bactericidal\" means the drug:", a: ["Inhibits bacterial growth without killing", "Kills the bacteria directly", "Strengthens the bacterial cell wall", "Activates human virus replication"], c: 1 },
+        // Part 8
+        { q: "How many classic \"Rights of Medication Administration\" must a nurse strictly verify to prevent errors?", a: ["3", "5", "10", "20"], c: 2 },
+        { q: "Which of the following is NOT one of the primary rights of medication administration?", a: ["Right Patient", "Right Dose", "Right Route", "Right Cost"], c: 3 },
+        { q: "To confirm the \"Right Patient,\" what action must the nurse perform?", a: ["Call out any room number randomly", "Check the patient’s name on the prescription sheet and wristband", "Rely entirely on memory", "Ask the neighboring patient"], c: 1 },
+        { q: "If a doctor’s medication order is unclear or completely illegible, what should the nurse do?", a: ["Guess the drug name and dose based on common practice", "Refuse to give any care and go home", "Contact the prescribing physician immediately to clarify the order", "Administer a safe dose of saline instead"], c: 2 },
+        { q: "Under what right does a mentally competent adult patient have the legal power to decline a drug?", a: ["Right Documentation", "Right to Refuse", "Right Education", "Right Route"], c: 1 },
+        { q: "When should a nurse document the administration of a medication?", a: ["Right before preparing the medication", "At the end of the 12-hour shift for all patients together", "Immediately after the drug is successfully administered to the patient", "The day before the drug is scheduled"], c: 2 },
+        { q: "If a nurse makes a medication error, what is the very first action they should take?", a: ["Hide the charts to avoid disciplinary action", "Assess the patient immediately for adverse effects and ensure safety", "Call the hospital pharmacy to complain", "Report it only if the patient notices"], c: 1 },
+        { q: "What role does the nurse play when detecting an incorrect dose prescribed by a physician?", a: ["Blindly follow the orders", "Act as a patient advocate, question the error, and seek correction", "Ignore it and let the pharmacist handle it", "Change the order manually without telling anyone"], c: 1 },
+        { q: "Clear and legible labeling of drugs helps prevent medication errors. Unclear labeling is considered a:", a: ["Safety mechanism", "Primary cause of medication errors", "Clinical standard", "Pharmacokinetic variable"], c: 1 },
+        { q: "What should a nurse check on every single drug packaging label prior to preparation?", a: ["The ink color of the manufacturer", "The generic name and the expiration date", "The size of the box", "The storage facility's phone number"], c: 1 },
+        // Part 9
+        { q: "Which injection route involves injecting medication into the dermis layer of the skin, right below the epidermis?", a: ["Intramuscular", "Subcutaneous", "Intradermal (ID)", "Intravenous"], c: 2 },
+        { q: "An intradermal injection is most commonly performed for:", a: ["Rapid pain relief with narcotics", "Tuberculin skin testing or allergy testing", "Sustained fluid resuscitation", "Routine insulin delivery"], c: 1 },
+        { q: "Subcutaneous injections are explicitly delivered into:", a: ["The deep vascular muscle tissues", "The subarachnoid space", "The layer of fat located below the dermis and above muscle tissue", "The epidermal layer of the skin"], c: 2 },
+        { q: "Which of the following medications is universally given via the subcutaneous route?", a: ["Whole blood", "Insulin", "Diclofenac sodium", "Antacid suspensions"], c: 1 },
+        { q: "What angle of needle insertion is typically used for an intramuscular (IM) injection?", a: ["15 degrees", "45 degrees", "90 degrees", "180 degrees"], c: 2 },
+        { q: "When performing an Intramuscular (IM) injection to avoid sciatic nerve damage in the gluteal region, which specific site is preferred?", a: ["Dorsogluteal lower quadrant", "Ventrogluteal or Vastus Lateralis", "Mid-deltoid lower edge", "Umbilical ring"], c: 1 },
+        { q: "When administering an IV push medication via a running line, what crucial check must the nurse perform before infusing the drug?", a: ["Pull back the plunger gently to aspirate for blood return to verify patency in the vein", "Apply a tight permanent tourniquet", "Infuse the medication as rapidly as possible within one second", "Wrap an arm board over the patient's face"], c: 0 },
+        { q: "An intravenous infusion bottle or bag must always be clearly labeled with:", a: ["The patient's home address", "The date, time started, drop rate per minute, and any added medications", "The manufacturer's financial profile", "The brand of the syringe used"], c: 1 },
+        { q: "Applying a medication directly to the skin surface or into body cavities (like eye, ear, or vagina) is defined as:", a: ["Parenteral administration", "Oral administration", "Topical medication administration", "Deep tissue infiltration"], c: 2 },
+        { q: "When instilling ophthalmic drops, the nurse should drop the medication directly into:", a: ["The sensitive cornea", "The upper eyelid margin", "The lower conjunctival sac", "The lacrimal punctum"], c: 2 },
+        // Part 10
+        { q: "To ensure patient safety during a blood transfusion, what step must be meticulously completed by two nurses?", a: ["Checking the room temperature", "Verifying patient identity, blood unit type, Rh factor, and cross-matching numbers", "Determining the price of the blood bag", "Measuring the length of the bed"], c: 1 },
+        { q: "If a patient develops immediate chills, fever, lower back pain, and dyspnea during a blood transfusion, what should the nurse do first?", a: ["Slow down the rate of transfusion slightly", "Stop the transfusion immediately and disconnect the tubing", "Leave the patient to look for a doctor", "Administer an oral antacid"], c: 1 },
+        { q: "What baseline data must a nurse collect before administering any potent cardiovascular drug?", a: ["Complete patient history and current vital signs (heart rate/blood pressure)", "Patient's political background", "Dietary preferences for dinner", "Total family income"], c: 0 },
+        { q: "What specific drug acts as the universal immediate antidote to reverse an acute opioid overdose?", a: ["Protamine Sulfate", "Naloxone", "Vitamin K", "Atropine"], c: 1 },
+        { q: "A severe, life-threatening allergic reaction that simultaneously compromises multiple organ systems (causing bronchospasm and shock) is:", a: ["Local rash", "Tolerance", "Anaphylaxis", "Side effect"], c: 2 },
+        { q: "Exposure to extreme heat, air, light, and moisture can heavily damage medications. Therefore, drugs should be safely stored in:", a: ["Hot windowsills", "A cool, dry, and secure environment away from direct stoves", "Damp bathroom floors", "Open outdoor trays"], c: 1 },
+        { q: "If drug toxicity is highly suspected in a patient with renal failure, what clinical action can the provider take to guide dosing?", a: ["Increase the dose immediately", "Draw a blood sample to check the drug serum level", "Switch to a habit-forming alternative", "Stop all fluid therapy completely"], c: 1 },
+        { q: "When pulling the pinna of the ear to administer ear instillations in an adult patient, the correct technique is to pull the pinna:", a: ["Down and forward", "Up and back", "Down and back", "Intradermally"], c: 1 },
+        { q: "Which of the following describes the therapeutic window correctly?", a: ["The time it takes for a drug to expire", "The concentration range where a drug is effective without causing severe toxicity", "The size of the medication administration room", "The duration of a blood transfusion procedure"], c: 1 },
+        { q: "Why is assessing kidney and liver functions critical before prescribing long-term drug regimens?", a: ["Because they control the patient's eyesight", "Because they dictate drug absorption in the lungs", "Because impaired function slows down metabolism and excretion, risking toxic accumulation", "Because they convert liquid medications into solid tablets"], c: 2 }
+    ];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    const progressEl = document.getElementById('progress');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const quizBox = document.getElementById('quiz-box');
+    const resultContainer = document.getElementById('result-container');
+    const scoreTextEl = document.getElementById('score-text');
+    const feedbackTextEl = document.getElementById('feedback-text');
+
+    function loadQuestion() {
+        const currentQuestion = quizData[currentQuestionIndex];
+        progressEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        questionTextEl.innerText = currentQuestion.q;
+        optionsContainerEl.innerHTML = '';
+
+        currentQuestion.a.forEach((option, index) => {
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'quiz-option';
+            radio.value = index;
+            if (userAnswers[currentQuestionIndex] === index) {
+                radio.checked = true;
+            }
+            
+            radio.addEventListener('change', () => {
+                userAnswers[currentQuestionIndex] = parseInt(radio.value);
+            });
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(option));
+            optionsContainerEl.appendChild(label);
+        });
+
+        prevBtn.disabled = currentQuestionIndex === 0;
+
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.classList.add('hide');
+            submitBtn.classList.remove('hide');
+        } else {
+            nextBtn.classList.remove('hide');
+            submitBtn.classList.add('hide');
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion();
+        }
+    }
+
+    function showResults() {
+        let score = 0;
+        quizData.forEach((question, index) => {
+            if (userAnswers[index] === question.c) {
+                score++;
+            }
+        });
+
+        quizBox.classList.add('hide');
+        resultContainer.classList.remove('hide');
+        scoreTextEl.innerText = `${score} / ${quizData.length}`;
+
+        if (score >= 85) {
+            feedbackTextEl.innerText = "Excellent! You are perfectly ready for the Harambe Level III Exam!";
+        } else if (score >= 70) {
+            feedbackTextEl.innerText = "Great job! You passed nicely, review a few parts to target a perfect score.";
+        } else {
+            feedbackTextEl.innerText = "Keep practicing! Re-read the medication module and try again to improve.";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        userAnswers = new Array(quizData.length).fill(null);
+        resultContainer.classList.add('hide');
+        quizBox.classList.remove('hide');
+        loadQuestion();
+    }
+
+    // Initialize Quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
